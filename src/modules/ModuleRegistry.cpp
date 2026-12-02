@@ -143,4 +143,4 @@ void registerAllModules() {
     registry.emplace<ShulkerPreviewModule>();
     registry.emplace<ConnectedGlassModule>();
     registry.emplace<ForceGlobalRPModule>();
-}
+registry.emplace<ScreenStretch>();
