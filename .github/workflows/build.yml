@@ -2,21 +2,26 @@ name: Build
 
 on:
   push:
-    branches: [main, master]
+    branches: [ main, master ]
   pull_request:
   workflow_dispatch:
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
       - name: Setup xmake
         uses: xmake-io/github-action-setup-xmake@v1
+        with:
+          xmake-version: latest
 
-      - uses: nttld/setup-ndk@v1
+      - name: Setup NDK
         id: ndk
+        uses: nttld/setup-ndk@v1
         with:
           ndk-version: r28c
 
@@ -25,7 +30,8 @@ jobs:
           xmake f -y -p android -a arm64-v8a -m release --ndk=${{ steps.ndk.outputs.ndk-path }}
           xmake -y
 
-      - uses: actions/upload-artifact@v4
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
         with:
           name: BedrockTools-levipack
           path: build/android/arm64-v8a/release/BedrockTools.levipack
