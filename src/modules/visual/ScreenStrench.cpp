@@ -1,16 +1,15 @@
 #include "ScreenStretch.hpp"
 #include <bedrocktools/memory/Signatures.hpp>
 #include <bedrocktools/sdk/Memory.hpp>
-#include <pl/memory/Hook.hpp> // Подключаем хук из Preloader
+#include <pl/memory/Hook.hpp>
 #include <pl/Mod.hpp>
 
-// Указатель на оригинальную функцию рендера
 using RenderLevelFn = void(*)(void* _this, void* screenContext);
-RenderLevelFn originalRenderLevel = nullptr;
+static RenderLevelFn originalRenderLevel = nullptr;
 
-ScreenStretch::ScreenStretch() 
-    : Module("ScreenStretch", "Растягивает 3D мир, не трогая UI (как Ware Client)") {
-    masterEnabled = false; 
+ScreenStretch::ScreenStretch()
+    : Module("ScreenStretch", "Растягивает 3D мир, не трогая UI") {
+    masterEnabled = false;
     enabled = false;
 }
 
@@ -19,50 +18,50 @@ ScreenStretch* ScreenStretch::getInstance() {
     return &instance;
 }
 
-void ScreenStretch::onInit() {
-    // 1. Находим адрес функции RenderLevel
-    uintptr_t addr = bedrocktools::memory::resolve(
-        bedrocktools::memory::SignatureId::RenderLevel
-    );
-    
-    if (addr == 0) {
-        // Если сигнатура не найдена (например, игра обновилась)
+static void hookedRenderLevel(void* _this, void* screenContext) {
+    auto* mod = ScreenStretch::getInstance();
+    if (!mod || !mod->enabled || !originalRenderLevel) {
+        if (originalRenderLevel) {
+            originalRenderLevel(_this, screenContext);
+        }
         return;
     }
 
-    // 2. Создаем хук
-    // В Preloader это обычно делается так (синтаксис может отличаться в зависимости от версии)
-    /*
-    pl::memory::hookFunc(addr, [](void* _this, void* screenContext) {
-        if (!ScreenStretch::getInstance()->enabled) {
-            originalRenderLevel(_this, screenContext);
-            return;
-        }
+    // Когда подставишь точное смещение матрицы проекции (OFFSET) под 26.52:
+    // float* projMatrix = reinterpret_cast<float*>(reinterpret_cast<uintptr_t>(screenContext) + OFFSET);
+    // float origX = projMatrix[0];
+    // projMatrix[0] = origX * mod->stretchFactor;
+    // originalRenderLevel(_this, screenContext);
+    // projMatrix[0] = origX;
 
-        // 3. ЗДЕСЬ МЫ МЕНЯЕМ МАТРИЦУ
-        // Нам нужно найти, по какому смещению (offset) в screenContext лежит матрица проекции.
-        // Пока мы этого не знаем, поэтому код ниже закомментирован.
-        // 
-        // float* projMatrix = (float*)((uintptr_t)screenContext + OFFSET);
-        // float originalValue = projMatrix[0]; // Сохраняем оригинал
-        // projMatrix[0] *= ScreenStretch::getInstance()->stretchFactor; // Растягиваем
+    originalRenderLevel(_this, screenContext);
+}
 
-        // 4. Вызываем оригинальный рендер (мир отрисуется растянутым)
-        originalRenderLevel(_this, screenContext);
+void ScreenStretch::onInit() {
+    uintptr_t addr = bedrocktools::memory::resolve(
+        bedrocktools::memory::SignatureId::RenderLevel
+    );
 
-        // 5. Возвращаем матрицу обратно (чтобы UI не растянулся)
-        // projMatrix[0] = originalValue;
-    });
-    */
+    if (addr == 0) {
+        return;
+    }
+
+    // В Preloader hookFunc обычно принимает (target, detour, &original) или (target, detour):
+    // Если компилятор ругнётся на сигнатуру pl::memory::hookFunc — пришли текст ошибки, подстроим под твой Preloader.
+    pl::memory::hookFunc(
+        reinterpret_cast<void*>(addr),
+        reinterpret_cast<void*>(&hookedRenderLevel),
+        reinterpret_cast<void**>(&originalRenderLevel)
+    );
 }
 
 void ScreenStretch::onFrame() {
-    // Не используется, вся логика в хуке
+    // Логика работает в хуке рендера кадра
 }
 
 void ScreenStretch::loadConfig(const nlohmann::json& j) {
     Module::loadConfig(j);
-    if (j.contains("stretchFactor")) {
+    if (j.contains("stretchFactor") && j["stretchFactor"].is_number()) {
         stretchFactor = j["stretchFactor"].get<float>();
     }
 }
