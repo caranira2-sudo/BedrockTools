@@ -49,8 +49,9 @@
 #include "player/skinstealer.hpp"
 #include "player/autogg.hpp"
 #include "misc/hiveutils.hpp"
-//#include "visual/swingmodifier.hpp"
-//#include "visual/ScreenStretch.hpp"
+#include "visual/swingmodifier.hpp"
+#include "visual/ScreenStretch.hpp"
+
 ModuleRegistry& ModuleRegistry::get() {
     static ModuleRegistry registry;
     return registry;
@@ -143,4 +144,5 @@ void registerAllModules() {
     registry.emplace<ShulkerPreviewModule>();
     registry.emplace<ConnectedGlassModule>();
     registry.emplace<ForceGlobalRPModule>();
-registry.emplace<ScreenStretch>();
+    registry.emplace<ScreenStretch>();
+}
