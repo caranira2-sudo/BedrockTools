@@ -1,4 +1,4 @@
-#include "ScreenStretch.hpp"
+#include "ScreenStrench.hpp"
 #include <bedrocktools/memory/Signatures.hpp>
 #include <bedrocktools/sdk/Memory.hpp>
 #include <pl/memory/Hook.hpp>
@@ -46,8 +46,6 @@ void ScreenStretch::onInit() {
         return;
     }
 
-    // В Preloader hookFunc обычно принимает (target, detour, &original) или (target, detour):
-    // Если компилятор ругнётся на сигнатуру pl::memory::hookFunc — пришли текст ошибки, подстроим под твой Preloader.
     pl::memory::hookFunc(
         reinterpret_cast<void*>(addr),
         reinterpret_cast<void*>(&hookedRenderLevel),
@@ -56,7 +54,6 @@ void ScreenStretch::onInit() {
 }
 
 void ScreenStretch::onFrame() {
-    // Логика работает в хуке рендера кадра
 }
 
 void ScreenStretch::loadConfig(const nlohmann::json& j) {
