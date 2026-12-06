@@ -50,7 +50,7 @@
 #include "player/autogg.hpp"
 #include "misc/hiveutils.hpp"
 #include "visual/swingmodifier.hpp"
-#include "visual/ScreenStretch.hpp"
+#include "visual/ScreenStrench.hpp"
 
 ModuleRegistry& ModuleRegistry::get() {
     static ModuleRegistry registry;
