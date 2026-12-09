@@ -1,8 +1,8 @@
-#include "ScreenStrench.hpp"
-#include <bedrocktools/memory/Signatures.hpp>
-#include <bedrocktools/sdk/Memory.hpp>
-#include <pl/memory/Hook.hpp>
-#include <pl/Mod.hpp>
+//#include "ScreenStrench.hpp"
+//#include <bedrocktools/memory/Signatures.hpp>
+//#include <bedrocktools/sdk/Memory.hpp>
+//#include <pl/memory/Hook.hpp>
+//#include <pl/Mod.hpp>
 
 using RenderLevelFn = void(*)(void* _this, void* screenContext);
 static RenderLevelFn originalRenderLevel = nullptr;
@@ -66,4 +66,4 @@ void ScreenStretch::loadConfig(const nlohmann::json& j) {
 void ScreenStretch::saveConfig(nlohmann::json& j) {
     Module::saveConfig(j);
     j["stretchFactor"] = stretchFactor;
-}
+}#endif
