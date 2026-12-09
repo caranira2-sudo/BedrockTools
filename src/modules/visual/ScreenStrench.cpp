@@ -66,4 +66,5 @@ void ScreenStretch::loadConfig(const nlohmann::json& j) {
 void ScreenStretch::saveConfig(nlohmann::json& j) {
     Module::saveConfig(j);
     j["stretchFactor"] = stretchFactor;
-}#endif
+}
+#endif
